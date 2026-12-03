@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Personal routine, goals, milestones and progress tracker">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>My Routine & Goal Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--line:#293a55;--text:#edf3ff;--muted:#9aabc4;--accent:#79a9ff;--green:#42d39a;--orange:#ffbd69;--red:#ff7d88;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c31,#0b1220 48%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:#081326;font-weight:700}button.secondary{background:#263750;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button.danger{background:#542b39;color:#ffdce1}button:disabled{opacity:.45;cursor:not-allowed}
+header{padding:24px max(18px,calc((100vw - 1100px)/2));padding-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:clamp(22px,4vw,30px);margin:0}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:3px 0 0}.wrap{max-width:1100px;margin:auto;padding:8px 18px 100px}
+.nav{display:flex;gap:8px;overflow:auto;padding:8px 0 16px;position:sticky;top:0;background:#0d1727ed;z-index:5;backdrop-filter:blur(12px)}
+.nav button{white-space:nowrap;background:transparent;color:var(--muted);border:1px solid transparent}.nav button.active{background:#20334f;color:white;border-color:#3c5b87}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:0 12px 35px #0002}.stat{font-size:28px;font-weight:800;letter-spacing:-1px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.bar{height:9px;border-radius:99px;background:#263750;overflow:hidden;margin:9px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#65a1ff,#42d39a);border-radius:99px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row.wraprow{flex-wrap:wrap}.pill{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:#b9c9e2}
+input,select,textarea{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px;outline:none}textarea{min-height:80px;resize:vertical}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.goal{display:flex;flex-direction:column;gap:9px;min-height:170px}.goal .icon{font-size:25px}.goal button{margin-top:auto}
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #26364d}.task:last-child{border:0}.task input{width:19px;height:19px;margin:2px 0 0;accent-color:var(--green)}.task.done .taskname{text-decoration:line-through;color:#8092ad}
+.stage{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:#101b2c}.stagehead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.list{display:grid;gap:10px}.hidden{display:none!important}.notice{padding:12px;border:1px solid #3b587c;border-radius:12px;background:#14253c;color:#cbdcff;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.activity{padding:12px 0;border-bottom:1px solid var(--line)}.activity:last-child{border:0}
+select{appearance:auto}.topright{display:flex;gap:8px;align-items:center}
+@media(max-width:680px){.grid,.grid3{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}header{align-items:flex-start}.topright{flex-direction:column;align-items:stretch}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div><h1>My Routine & Goal Tracker</h1><p class="sub">Plan today · complete milestones · review your progress</p></div><div class="topright"><button id="installBtn" class="secondary hidden">Install app</button><span class="pill">V2 · Offline ready</span></div></header>
+<div class="wrap">
+<nav class="nav">
+<button class="active" data-tab="today">Today</button><button data-tab="routine">Routine</button><button data-tab="goals">My goals</button><button data-tab="roadmap">Roadmaps</button><button data-tab="analysis">Analysis</button><button data-tab="backup">Backup & settings</button>
+</nav>
+<section id="today" class="tab">
+<div class="grid3">
+<div class="card"><div class="small">Overall goal progress</div><div class="stat" id="overallStat">0%</div><div class="bar"><i id="overallBar" style="width:0%"></i></div></div>
+<div class="card"><div class="small">Milestones completed</div><div class="stat" id="doneStat">0/0</div><div class="small">Across all active goals</div></div>
+<div class="card"><div class="small">Today's achievements</div><div class="stat" id="todayStat">0</div><div class="small">Entries logged today</div></div>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>Goal Today</h2><p class="muted">Write what you completed. The tracker will suggest a goal and the closest matching pending milestone. You can change the goal before saving.</p>
+<label for="achievement">What did you accomplish today?</label><textarea id="achievement" placeholder="Example: Practised C pointers and completed 5 exercises"></textarea>
+<div class="formgrid">
+<div><label for="goalPick">Goal category</label><select id="goalPick"><option value="auto">Auto-categorise</option></select></div>
+<div><label for="datePick">Date</label><input type="date" id="datePick"></div>
+</div>
+<div id="matchHint" class="notice" style="margin-top:10px">Start typing to see a suggested goal and milestone.</div>
+<div class="actions"><button id="logBtn">Save today's achievement</button><button class="secondary" id="clearLog">Clear</button></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="row"><h2>Today's activity log</h2><span class="pill" id="todayCount">0 entries</span></div><div id="todayLog" class="list muted">No achievements logged today.</div></div>
+<div class="card" style="margin-top:14px"><h2>Next recommended milestone</h2><div id="nextToday" class="muted">Complete a goal milestone to see your next step.</div></div>
+</section>
+<section id="routine" class="tab hidden">
+<h2>Daily routine</h2><p class="sub">A lightweight routine checklist alongside your long-term goals.</p>
+<div class="card" style="margin-top:14px"><div class="row"><h3>Today's activities</h3><span class="pill" id="routineCount">0/0 completed</span></div><div id="routineList" class="list"></div>
+<div class="formgrid" style="margin-top:12px"><div><label for="routineName">New activity</label><input id="routineName" placeholder="Example: 30 minutes Embedded C"></div><div style="display:flex;align-items:end"><button id="addRoutineBtn" style="width:100%">Add activity</button></div></div></div>
+<div class="card" style="margin-top:14px"><h3>Day-end review</h3><label for="reviewText">What went well, what was missed, and what will you improve tomorrow?</label><textarea id="reviewText" placeholder="Write a short honest reflection..."></textarea><button id="saveReviewBtn" style="margin-top:10px">Save day-end review</button><div id="reviewStatus" class="small" style="margin-top:8px"></div></div>
+</section>
+<section id="goals" class="tab hidden">
+<div class="row wraprow"><div><h2>Your goals</h2><p class="sub">Each goal has measurable milestones and subgoals.</p></div><button id="addGoalBtn">+ Add a goal</button></div>
+<div id="goalCards" class="grid" style="margin-top:14px"></div>
+<div id="goalDetail" class="card hidden" style="margin-top:14px"></div>
+</section>
+<section id="roadmap" class="tab hidden">
+<h2>Roadmaps & next levels</h2><p class="sub">Complete milestones in order. The next incomplete milestone becomes your next-level recommendation.</p>
+<div id="roadmaps" style="margin-top:14px"></div>
+</section>
+<section id="analysis" class="tab hidden">
+<h2>Progress analysis</h2><p class="sub">Progress is calculated from checked milestones, not from the number of journal entries.</p>
+<div class="grid3" id="analysisStats"></div>
+<div class="card" style="margin-top:14px"><h3>Goal-wise completion</h3><div id="goalAnalysis"></div></div>
+<div class="card" style="margin-top:14px"><h3>Recent achievements</h3><div id="recentLog"></div></div>
+<div class="card" style="margin-top:14px"><h3>What to focus on next</h3><div id="focusList"></div></div>
+</section>
+<section id="backup" class="tab hidden">
+<h2>Backup & settings</h2><div class="card"><p class="muted">Your goal data is saved in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p>
+<div class="actions"><button id="exportBtn">Export backup (JSON)</button><button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+<hr style="border-color:var(--line);margin:18px 0">
+<h3>Manage goals</h3><p class="small">You can add your missing Goal 3 or any future goal. The handwritten pages provided did not show a Goal 3, so it has not been invented here.</p>
+<button class="secondary" id="addGoalBtn2">+ Add a goal</button>
+<hr style="border-color:var(--line);margin:18px 0"><h3>Data reset</h3><p class="small">This deletes this V2 app's saved data from this browser.</p><button class="danger" id="resetBtn">Reset V2 goal tracker</button>
+</div>
+</section>
+</div>
+<script>
+const STORE='routine-goal-tracker-v2-data';
+const seed=[
+{id:'g1',number:'Goal 1',name:'Electronics & career development',icon:'🔧',desc:'Build electronics, programming and employability skills.',stages:[
+{name:'Reasoning and programming',tasks:['Develop aptitude and logical reasoning','Learn Python programming','Learn C programming']},
+{name:'ECE foundation and communication',tasks:['Strengthen core ECE subjects','Practise technical communication']},
+{name:'Practical electronics',tasks:['Build practical electronics projects','Learn PCB design','Learn Arduino and embedded systems','Learn IoT fundamentals']},
+{name:'Career preparation',tasks:['Build a project portfolio','Prepare resume and interview skills','Search and apply for internships']}
+]},
+{id:'g2',number:'Goal 2',name:'Physical development',icon:'💪',desc:'Build fitness, strength, mobility and athletic ability.',stages:[
+{name:'Fitness foundation',tasks:['Build cardiovascular fitness','Develop basic strength']},
+{name:'Bodyweight strength',tasks:['Develop push-up and pull-up ability','Improve core stability']},
+{name:'Movement and athleticism',tasks:['Improve mobility and flexibility','Develop balance and coordination','Practise agility and speed']},
+{name:'Long-term health',tasks:['Support bone health through appropriate activity and sleep']}
+]},
+{id:'g4',number:'Goal 4',name:'Languages',icon:'🌏',desc:'Build language foundations, vocabulary and communication.',stages:[
+{name:'Beginner foundations',tasks:['Learn Japanese Hiragana','Learn Hindi Devanagari alphabet']},
+{name:'Basic communication',tasks:['Learn basic Japanese conversation','Learn basic Hindi conversation']},
+{name:'Daily vocabulary',tasks:['Learn 5 new words daily','Build vocabulary']},
+{name:'Language structure',tasks:['Learn basic grammar','Learn sentence structure']},
+{name:'Practice',tasks:['Practise listening and speaking regularly']}
+]},
+{id:'g5',number:'Goal 5',name:'Art',icon:'🎨',desc:'Develop drawing, sketching, rhythm and dance skills.',stages:[
+{name:'Drawing foundations',tasks:['Practise lines and shapes','Learn perspective','Learn light and shadow']},
+{name:'Drawing subjects',tasks:['Learn basic human anatomy','Draw objects and environments','Practise regular sketching']},
+{name:'Dance foundations',tasks:['Learn basic rhythm','Learn basic dance steps','Improve coordination and footwork']},
+{name:'Dance practice',tasks:['Learn short choreography','Practise regularly']}
+]},
+{id:'g6',number:'Goal 6',name:'Martial arts',icon:'🥋',desc:'Learn karate fundamentals with safe, supervised instruction.',stages:[
+{name:'Karate foundations',tasks:['Learn karate history, etiquette and terminology','Learn basic stances']},
+{name:'Fundamental techniques',tasks:['Learn basic punches and blocks','Learn basic kicks','Learn kata']},
+{name:'Movement',tasks:['Improve footwork and coordination']},
+{name:'Supervised training',tasks:['Develop controlled partner drills with an instructor','Progress through supervised training and sparring']}
+]},
+{id:'g7',number:'Goal 7',name:'Academic goals',icon:'🎓',desc:'Maintain academic performance targets.',stages:[
+{name:'Semester performance',tasks:['Achieve 8.5 CGPA target']},
+{name:'Postgraduate preparation',tasks:['Achieve 7.0 PGPA target']}
+]}
+];
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.goals)return s}catch(e){}return {goals:seed,logs:[],routines:[],routineDone:{},reviews:[],created:new Date().toISOString()}}
+function save(){localStorage.setItem(STORE,JSON.stringify(state));render()}
+function ensureState(){state.routines=state.routines||[];state.routineDone=state.routineDone||{};state.reviews=state.reviews||[]}
+ensureState();
+function allTasks(g){return g.stages.flatMap((s,si)=>s.tasks.map((t,ti)=>({text:t,id:`${g.id}-${si}-${ti}`,stage:si,index:ti,stageName:s.name})))}
+function stats(g){let a=allTasks(g),d=a.filter(t=>g.completed?.includes(t.id)).length;return {total:a.length,done:d,pct:a.length?Math.round(d/a.length*100):0}}
+function totalStats(){let t=0,d=0;state.goals.forEach(g=>{let s=stats(g);t+=s.total;d+=s.done});return {t,d,p:t?Math.round(d/t*100):0}}
+function dayKey(){return new Date().toISOString().slice(0,10)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nextTask(g){return allTasks(g).find(t=>!g.completed?.includes(t.id))}
+function nextOverall(){for(const g of state.goals){let t=nextTask(g);if(t)return {g,t}}return null}
+function render(){renderStats();renderGoalCards();renderRoadmaps();renderAnalysis();renderToday();renderRoutine()}
+function renderStats(){let s=totalStats();document.getElementById('overallStat').textContent=s.p+'%';document.getElementById('overallBar').style.width=s.p+'%';document.getElementById('doneStat').textContent=s.d+'/'+s.t;let today=state.logs.filter(x=>x.date===dayKey());document.getElementById('todayStat').textContent=today.length;document.getElementById('todayCount').textContent=today.length+' entries'}
+function renderGoalCards(){const el=document.getElementById('goalCards');el.innerHTML=state.goals.map(g=>{let s=stats(g);return `<div class="card goal"><div class="row"><span class="icon">${g.icon||'🎯'}</span><span class="pill">${g.number||'Custom goal'}</span></div><h3>${escapeHtml(g.name)}</h3><div class="small">${escapeHtml(g.desc||'')}</div><div class="row"><b>${s.pct}%</b><span class="small">${s.done}/${s.total} milestones</span></div><div class="bar"><i style="width:${s.pct}%"></i></div><button class="secondary" onclick="openGoal('${g.id}')">Open roadmap</button></div>`}).join('');}
+function openGoal(id){let g=state.goals.find(x=>x.id===id);if(!g)return;let s=stats(g),n=nextTask(g);let html=`<div class="row"><h2>${g.icon||'🎯'} ${escapeHtml(g.name)}</h2><button class="ghost" onclick="closeGoal()">Close</button></div><p class="muted">${escapeHtml(g.desc||'')}</p><div class="row"><b>${s.pct}% complete</b><span class="small">${s.done} of ${s.total} milestones</span></div><div class="bar"><i style="width:${s.pct}%"></i></div>`;
+g.stages.forEach((st,si)=>{let done=st.tasks.filter((_,ti)=>g.completed?.includes(`${g.id}-${si}-${ti}`)).length;html+=`<div class="stage"><div class="stagehead"><b>Level ${si+1}: ${escapeHtml(st.name)}</b><span class="pill">${done}/${st.tasks.length}</span></div>${st.tasks.map((t,ti)=>{let id=`${g.id}-${si}-${ti}`,checked=g.completed?.includes(id);return `<label class="task ${checked?'done':''}"><input type="checkbox" ${checked?'checked':''} onchange="toggleTask('${g.id}','${id}',this.checked)"><span class="taskname">${escapeHtml(t)}</span></label>`}).join('')}</div>`});
+html+=`<div class="actions"><button class="secondary" onclick="addMilestone('${g.id}')">+ Add milestone</button><button class="ghost" onclick="renameGoal('${g.id}')">Edit goal</button></div>`;document.getElementById('goalDetail').innerHTML=html;document.getElementById('goalDetail').classList.remove('hidden');document.getElementById('goalDetail').scrollIntoView({behavior:'smooth',block:'start'})}
+function closeGoal(){document.getElementById('goalDetail').classList.add('hidden')}
+function toggleTask(gid,tid,v){let g=state.goals.find(x=>x.id===gid);g.completed=g.completed||[];g.completed=v?[...new Set([...g.completed,tid])]:g.completed.filter(x=>x!==tid);save();openGoal(gid)}
+function renderRoadmaps(){document.getElementById('roadmaps').innerHTML=state.goals.map(g=>{let s=stats(g),n=nextTask(g);return `<div class="card" style="margin-bottom:12px"><div class="row"><h3>${g.icon||'🎯'} ${escapeHtml(g.name)}</h3><b>${s.pct}%</b></div><div class="bar"><i style="width:${s.pct}%"></i></div>${g.stages.map((st,si)=>{let done=st.tasks.filter((_,ti)=>g.completed?.includes(`${g.id}-${si}-${ti}`)).length;let nt=st.tasks.find((_,ti)=>!g.completed?.includes(`${g.id}-${si}-${ti}`));return `<div class="stage"><div class="row"><b>Level ${si+1} · ${escapeHtml(st.name)}</b><span class="pill">${done}/${st.tasks.length}</span></div><div class="small">${st.tasks.map((t,ti)=>(g.completed||[]).includes(`${g.id}-${si}-${ti}`)?'✓ '+escapeHtml(t):'○ '+escapeHtml(t)).join('<br>')}</div>${nt?`<p class="small" style="color:var(--green)">Next milestone: ${escapeHtml(nt)}</p>`:''}</div>`}).join('')}<div class="actions"><button class="secondary" onclick="openGoal('${g.id}')">Update milestones</button></div></div>`}).join('')}
+function renderAnalysis(){let s=totalStats(),completedToday=state.logs.filter(x=>x.date===dayKey()).length;document.getElementById('analysisStats').innerHTML=`<div class="card"><div class="small">Overall progress</div><div class="stat">${s.p}%</div></div><div class="card"><div class="small">Milestones done</div><div class="stat">${s.d}/${s.t}</div></div><div class="card"><div class="small">Achievements today</div><div class="stat">${completedToday}</div></div>`;
+document.getElementById('goalAnalysis').innerHTML=state.goals.map(g=>{let x=stats(g);return `<div style="margin:13px 0"><div class="row"><b>${g.icon||''} ${escapeHtml(g.name)}</b><span>${x.pct}% · ${x.done}/${x.total}</span></div><div class="bar"><i style="width:${x.pct}%"></i></div></div>`}).join('');
+document.getElementById('recentLog').innerHTML=state.logs.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,12).map(l=>`<div class="activity"><b>${escapeHtml(l.text)}</b><div class="small">${escapeHtml(l.goalName)} · ${escapeHtml(l.date)} ${l.milestone? '· milestone completed':''}</div></div>`).join('')||'<p class="muted">No achievements logged yet.</p>';
+let focus=state.goals.map(g=>({g,t:nextTask(g)})).filter(x=>x.t).slice(0,5);document.getElementById('focusList').innerHTML=focus.map(x=>`<div class="activity"><b>${escapeHtml(x.g.name)}</b><div class="small">Next: ${escapeHtml(x.t.text)}</div></div>`).join('')||'All listed milestones are complete. Add a new goal or milestone.'}
+function renderRoutine(){let done=state.routineDone[dayKey()]||[];document.getElementById('routineCount').textContent=done.length+'/'+state.routines.length+' completed';document.getElementById('routineList').innerHTML=state.routines.map((a,i)=>`<label class="task ${done.includes(i)?'done':''}"><input type="checkbox" ${done.includes(i)?'checked':''} onchange="toggleRoutine(${i},this.checked)"><span class="taskname">${escapeHtml(a)}</span><button class="ghost" style="padding:4px 8px;margin-left:auto" onclick="deleteRoutine(${i})">Delete</button></label>`).join('')||'<p class="muted">No routine activities yet. Add your first activity above.</p>';let r=state.reviews.find(x=>x.date===dayKey());document.getElementById('reviewText').value=r?.text||'';document.getElementById('reviewStatus').textContent=r?'Review saved for today.':''}
+function toggleRoutine(i,v){let d=state.routineDone[dayKey()]||[];state.routineDone[dayKey()]=v?[...new Set([...d,i])]:d.filter(x=>x!==i);save()}
+function deleteRoutine(i){if(confirm('Delete this routine activity?')){state.routines.splice(i,1);state.routineDone={};save()}}
+function renderToday(){let today=state.logs.filter(x=>x.date===dayKey()).sort((a,b)=>(b.created||'').localeCompare(a.created||''));document.getElementById('todayLog').innerHTML=today.map(l=>`<div class="activity"><b>${escapeHtml(l.text)}</b><div class="small">${escapeHtml(l.goalName)} ${l.milestone?'· milestone marked complete':''}</div></div>`).join('')||'No achievements logged today.';let n=nextOverall();document.getElementById('nextToday').innerHTML=n?`<b>${escapeHtml(n.g.name)}</b><p>${escapeHtml(n.t.text)}</p><span class="small">${escapeHtml(n.t.stageName)}</span><div class="actions"><button class="secondary" onclick="openGoal('${n.g.id}')">Open this milestone</button></div>`:'All current milestones completed! Add new milestones to continue.'}
+const keywords=[
+['g1',['c programming','embedded c','python','electronics','pcb','arduino','embedded','iot','aptitude','reasoning','ece','resume','internship','portfolio','technical communication','circuit']],
+['g2',['cardio','jog','running','strength','push up','pull up','core','mobility','flexibility','balance','coordination','agility','workout','exercise']],
+['g4',['japanese','hindi','hiragana','devanagari','vocabulary','grammar','listening','speaking','language','words']],
+['g5',['drawing','sketch','perspective','shadow','anatomy','dance','rhythm','choreography','footwork','art']],
+['g6',['karate','martial','stance','punch','block','kick','kata','sparring','dojo']],
+['g7',['cgpa','pgpa','academic','semester','exam','study','marks']]
+];
+function suggest(text){let q=text.toLowerCase(),best=null,score=0;keywords.forEach(([id,words])=>{let n=words.reduce((a,w)=>a+(q.includes(w)?1:0),0);if(n>score){score=n;best=id}});return score?best:null}
+function pendingMatch(g,text){if(!g)return null;let q=text.toLowerCase();let terms=q.split(/[^a-z0-9]+/).filter(x=>x.length>3);let tasks=allTasks(g).filter(t=>!g.completed?.includes(t.id));let best=null,score=0;tasks.forEach(t=>{let words=t.text.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>3);let n=words.filter(w=>q.includes(w)).length;if(n>score){score=n;best=t}});return score?best:null}
+function updateHint(){let text=document.getElementById('achievement').value,chosen=document.getElementById('goalPick').value;let id=chosen==='auto'?suggest(text):chosen;let g=state.goals.find(x=>x.id===id),m=pendingMatch(g,text);document.getElementById('matchHint').innerHTML=text.trim()?`Suggested goal: <b>${g?escapeHtml(g.name):'No confident match — please select a category'}</b>${m?`<br>Possible milestone: <b>${escapeHtml(m.text)}</b><br><span class="small">This milestone will be completed when you save.</span>`:'<br><span class="small">No exact pending milestone match. The achievement will be saved without changing milestone percentage.</span>'}`:'Start typing to see a suggested goal and milestone.'}
+function saveLog(){let text=document.getElementById('achievement').value.trim();if(!text){alert('Enter what you accomplished today.');return}let chosen=document.getElementById('goalPick').value,id=chosen==='auto'?suggest(text):chosen,g=state.goals.find(x=>x.id===id),m=pendingMatch(g,text),marked=false;if(m){g.completed=g.completed||[];g.completed.push(m.id);marked=true}state.logs.push({text,goalId:g?.id||'',goalName:g?.name||'Uncategorised',date:document.getElementById('datePick').value||dayKey(),milestone:marked,created:new Date().toISOString()});document.getElementById('achievement').value='';save();updateHint();alert(marked?'Saved. A matching pending milestone was marked complete.':'Saved. No milestone percentage changed; you can update milestones manually in the roadmap.')}
+function populateSelect(){let s=document.getElementById('goalPick');s.innerHTML='<option value="auto">Auto-categorise</option>'+state.goals.map(g=>`<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('')}
+function addGoal(){let name=prompt('Enter your new goal name:');if(!name?.trim())return;let desc=prompt('What do you want to achieve?')||'';let id='custom-'+Date.now();state.goals.push({id,number:'Custom goal',name:name.trim(),icon:'🎯',desc,stages:[{name:'Level 1 · Foundation',tasks:['Define the first milestone']}],completed:[]});save();openGoal(id)}
+function addMilestone(id){let g=state.goals.find(x=>x.id===id);let text=prompt('Enter the new milestone:');if(!text?.trim())return;let stageName=prompt('Which level / subgoal? (Leave blank to add a new level)')||'';let stage=stageName?g.stages.find(s=>s.name.toLowerCase()===stageName.toLowerCase()):null;if(!stage){stage={name:stageName||`Level ${g.stages.length+1}`,tasks:[]};g.stages.push(stage)}stage.tasks.push(text.trim());save();openGoal(id)}
+function renameGoal(id){let g=state.goals.find(x=>x.id===id),name=prompt('Edit goal name:',g.name);if(name?.trim()){g.name=name.trim();save();openGoal(id)}}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='goals')closeGoal()}));
+document.getElementById('achievement').addEventListener('input',updateHint);document.getElementById('goalPick').addEventListener('change',updateHint);document.getElementById('logBtn').onclick=saveLog;document.getElementById('addRoutineBtn').onclick=()=>{let v=document.getElementById('routineName').value.trim();if(v){state.routines.push(v);document.getElementById('routineName').value='';save()}};document.getElementById('saveReviewBtn').onclick=()=>{let v=document.getElementById('reviewText').value.trim();state.reviews=state.reviews.filter(x=>x.date!==dayKey());state.reviews.push({date:dayKey(),text:v});save();document.getElementById('reviewStatus').textContent='Review saved for today.'};document.getElementById('clearLog').onclick=()=>{document.getElementById('achievement').value='';updateHint()};
+document.getElementById('addGoalBtn').onclick=addGoal;document.getElementById('addGoalBtn2').onclick=addGoal;
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='routine-goal-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();document.getElementById('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.goals||!Array.isArray(x.logs))throw Error();if(confirm('Replace current V2 data with this backup?')){state=x;save();populateSelect()}}catch(err){alert('That backup file is not valid.')}};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Delete all V2 goals and achievement logs from this browser?')){localStorage.removeItem(STORE);state={goals:seed,logs:[],routines:[],routineDone:{},reviews:[],created:new Date().toISOString()};save();populateSelect()}};
+document.getElementById('datePick').value=dayKey();populateSelect();render();updateHint();
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').classList.remove('hidden')});document.getElementById('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}else alert('Use Chrome menu → Add to Home screen / Install app.')};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+</script>
+</body></html>
